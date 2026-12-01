@@ -1,6 +1,6 @@
 const STATIC_CACHE = "astt-static-v1";
 const STATIC_CACHE_PREFIX = "astt-static-";
-const NAV_CACHE = "astt-nav-v1";
+const NAV_CACHE = "astt-nav-v2";
 const NAV_CACHE_PREFIX = "astt-nav-";
 const OFFLINE_URL = "/offline";
 const NAV_TIMEOUT_MS = 3000;

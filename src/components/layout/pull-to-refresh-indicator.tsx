@@ -32,7 +32,7 @@ export function PullToRefreshIndicator() {
       <RefreshCw
         className={cn(
           "h-4 w-4",
-          refreshing ? "animate-spin text-primary" : "text-muted-foreground",
+          refreshing ? "motion-safe:animate-spin text-primary" : "text-muted-foreground",
         )}
       />
     </div>

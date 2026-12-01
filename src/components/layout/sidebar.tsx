@@ -266,8 +266,8 @@ export function Sidebar({
               <>
                 <button
                   onClick={togglePrivacyMode}
-                  title={privacyMode ? "Show values" : "Hide values"}
-                  aria-label={privacyMode ? "Show values" : "Hide values"}
+                  title={t(privacyMode ? "common.showValues" : "common.hideValues")}
+                  aria-label={t(privacyMode ? "common.showValues" : "common.hideValues")}
                   className={cn(
                     "inline-flex items-center rounded-md p-1.5 text-sm transition-all motion-fast",
                     privacyMode
