@@ -27,19 +27,21 @@ function OfflineCard({ children }: { children: React.ReactNode }) {
 }
 
 async function OfflineContent() {
-  const t = await getTranslations("offline");
+  const t = await getTranslations();
 
-  // ponytail: a plain link, not a client island. This page is served from the
-  // navigation cache with no guarantee its JS chunks are, so a hydrated onClick
-  // would be dead exactly when the page is shown. Navigating to "/" re-enters
-  // the service worker, which retries the network.
   return (
     <>
-      <h1 className="text-lg font-semibold">{t("title")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{t("description")}</p>
-      <Link href="/" className={cn(buttonVariants({ className: "mt-6 h-11 md:h-8" }))}>
-        {t("retry")}
-      </Link>
+      <h1 className="text-lg font-semibold">{t("offline.title")}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{t("offline.description")}</p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        {/* An empty URL retries the current document, including its query, without hydration. */}
+        <a href="" className={cn(buttonVariants(), "h-11 md:h-8")}>
+          {t("offline.retry")}
+        </a>
+        <Link href="/" className={cn(buttonVariants({ variant: "outline" }), "h-11 md:h-8")}>
+          {t("errors.backHome")}
+        </Link>
+      </div>
     </>
   );
 }

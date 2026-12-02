@@ -123,6 +123,8 @@
     "searchHint": "搜尋..."
   },
   "common": {
+    "showValues": "顯示金額",
+    "hideValues": "隱藏金額",
     "edit": "編輯",
     "delete": "刪除",
     "cancel": "取消",
@@ -1173,6 +1175,7 @@
     "holdingRemoved": "持倉已移除",
     "deleteFailed": "刪除失敗",
     "holdingDeleteFailed": "刪除持倉失敗",
+    "invalidAmount": "請輸入有效金額",
     "notePlaceholderDeposit": "備註（例如：存款、薪資...）",
     "notePlaceholderPayment": "備註（例如：繳款、刷卡...）",
     "notePlaceholderSalary": "備註（例如：薪資、租金...）",

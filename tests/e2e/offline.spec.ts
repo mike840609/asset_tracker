@@ -25,12 +25,18 @@ test.describe("offline fallback", () => {
       );
     test.skip(!controlled, "no service worker controlling the page (dev build)");
 
+    const target = "/accounts?source=offline-retry";
     await context.setOffline(true);
     try {
-      await page.goto("/unknown-route-xyz", { waitUntil: "domcontentloaded" }).catch(() => {});
+      await page.goto(target, { waitUntil: "domcontentloaded" });
       await expect(page.getByText(/offline|離線/i).first()).toBeVisible({ timeout: 5000 });
     } finally {
       await context.setOffline(false);
     }
+
+    const retry = page.getByRole("link", { name: /^(retry|重試|重试)$/i });
+    await Promise.all([page.waitForEvent("domcontentloaded"), retry.click()]);
+    await expect(page).toHaveURL(new RegExp("/accounts\\?source=offline-retry$"));
+    await expect(retry).toHaveCount(0);
   });
 });

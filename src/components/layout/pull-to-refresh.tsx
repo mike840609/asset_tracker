@@ -60,10 +60,11 @@ export function PullToRefresh({ onRefresh, children }: Props) {
     const isMobile = window.matchMedia("(max-width: 767px)").matches;
     if (!isMobile) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
 
+    let startX = 0;
     let startY = 0;
     let active = false;
     let currentPull = 0;
@@ -78,21 +79,41 @@ export function PullToRefresh({ onRefresh, children }: Props) {
       indicator?.style.setProperty("opacity", "0");
     };
 
+    const cancelPull = () => {
+      if (!active) return;
+      active = false;
+      currentPull = 0;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = null;
+      resetPullStyles();
+    };
+
+    const onAdditionalTouch = (event: TouchEvent) => {
+      if (event.touches.length > 1) cancelPull();
+    };
+
     const onTouchStart = (event: TouchEvent) => {
-      if (refreshingRef.current) return;
       const scrollTop = getMain()?.scrollTop ?? window.scrollY;
-      if (scrollTop > 0) {
-        active = false;
-        return;
-      }
+      if (refreshingRef.current || event.touches.length !== 1 || scrollTop > 0) return;
+      startX = event.touches[0].clientX;
       startY = event.touches[0].clientY;
       active = true;
     };
 
     const onTouchMove = (event: TouchEvent) => {
-      if (!active || refreshingRef.current || reduceMotion) return;
-      currentPull = dampedPull(event.touches[0].clientY - startY);
-      if (!rafId) {
+      if (!active) return;
+      const dx = Math.abs(event.touches[0].clientX - startX);
+      const dy = event.touches[0].clientY - startY;
+      if (Math.max(dx, Math.abs(dy)) < 8) {
+        currentPull = 0;
+      } else if (event.touches.length !== 1 || dy <= dx) {
+        cancelPull();
+        return;
+      } else {
+        currentPull = dampedPull(dy);
+      }
+      if (reduceMotion.matches) return;
+      if (rafId === null) {
         rafId = requestAnimationFrame(() => {
           rafId = null;
           const mainElement = getMain();
@@ -104,40 +125,36 @@ export function PullToRefresh({ onRefresh, children }: Props) {
       }
     };
 
-    const onTouchEnd = async () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+    const onTouchEnd = async (event: TouchEvent) => {
+      if (!active) return;
+      const shouldRefresh = event.touches.length === 0 && currentPull >= THRESHOLD;
+      cancelPull();
+      if (!shouldRefresh || refreshingRef.current) return;
+
+      refreshingRef.current = true;
+      hapticTick();
+      setRefreshing(true);
+      try {
+        await onRefresh();
+      } finally {
+        refreshingRef.current = false;
+        setRefreshing(false);
       }
-      if (!active || refreshingRef.current) {
-        active = false;
-        return;
-      }
-      active = false;
-      if (currentPull >= THRESHOLD) {
-        hapticTick();
-        setRefreshing(true);
-        try {
-          await onRefresh();
-        } finally {
-          setRefreshing(false);
-        }
-      }
-      resetPullStyles();
-      currentPull = 0;
     };
 
+    document.addEventListener("touchstart", onAdditionalTouch, { capture: true, passive: true });
     wrapper.addEventListener("touchstart", onTouchStart, { passive: true });
     wrapper.addEventListener("touchmove", onTouchMove, { passive: true });
     wrapper.addEventListener("touchend", onTouchEnd, { passive: true });
-    wrapper.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    wrapper.addEventListener("touchcancel", cancelPull, { passive: true });
 
     return () => {
+      document.removeEventListener("touchstart", onAdditionalTouch, true);
       wrapper.removeEventListener("touchstart", onTouchStart);
       wrapper.removeEventListener("touchmove", onTouchMove);
       wrapper.removeEventListener("touchend", onTouchEnd);
-      wrapper.removeEventListener("touchcancel", onTouchEnd);
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      wrapper.removeEventListener("touchcancel", cancelPull);
+      cancelPull();
     };
   }, [getIndicator, getMain, onRefresh, setRefreshing]);
 

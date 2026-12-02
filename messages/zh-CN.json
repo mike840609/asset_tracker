@@ -123,6 +123,8 @@
     "searchHint": "搜索..."
   },
   "common": {
+    "showValues": "显示金额",
+    "hideValues": "隐藏金额",
     "edit": "编辑",
     "delete": "删除",
     "cancel": "取消",
@@ -1173,6 +1175,7 @@
     "holdingRemoved": "持仓已移除",
     "deleteFailed": "删除失败",
     "holdingDeleteFailed": "删除持仓失败",
+    "invalidAmount": "请输入有效金额",
     "notePlaceholderDeposit": "备注（例如：存款、薪资...）",
     "notePlaceholderPayment": "备注（例如：缴款、刷卡...）",
     "notePlaceholderSalary": "备注（例如：薪资、租金...）",

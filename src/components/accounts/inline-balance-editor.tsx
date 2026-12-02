@@ -27,7 +27,7 @@ interface InlineBalanceEditorProps {
 export function InlineBalanceEditor({
   currentBalance,
   currency,
-  notePlaceholder = "Note (e.g. Salary, Rent...)",
+  notePlaceholder,
   onSave,
   mode = "hero",
   inlineLabel,
@@ -58,7 +58,7 @@ export function InlineBalanceEditor({
     }
     const parsed = parseAmountInput(val);
     if (isNaN(parsed)) {
-      setError("Invalid amount");
+      setError(t("accountDetail.invalidAmount"));
       return;
     }
     setError("");
@@ -76,7 +76,7 @@ export function InlineBalanceEditor({
 
     const parsed = parseAmountInput(val);
     if (isNaN(parsed)) {
-      setError("Invalid amount");
+      setError(t("accountDetail.invalidAmount"));
       return;
     }
 
@@ -116,14 +116,14 @@ export function InlineBalanceEditor({
           className="h-11 md:h-8 text-sm"
         />
         <Input
-          placeholder={notePlaceholder}
+          placeholder={notePlaceholder ?? t("accountDetail.notePlaceholderSalary")}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           className="h-8 text-sm"
         />
         <div className="flex gap-2">
           <Button size="sm" className="flex-1" onClick={handleSave} disabled={saving}>
-            {saving ? "..." : "Save"}
+            {saving ? t("common.saving") : t("common.save")}
           </Button>
           <Button
             size="sm"
@@ -134,7 +134,7 @@ export function InlineBalanceEditor({
               setNote("");
             }}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
         </div>
       </div>

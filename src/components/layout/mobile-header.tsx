@@ -104,8 +104,8 @@ export function MobileHeader({ disableAutoHide = false }: { disableAutoHide?: bo
       <div className="flex items-center gap-1">
         <button
           onClick={togglePrivacyMode}
-          title={privacyMode ? "Show values" : "Hide values"}
-          aria-label={privacyMode ? "Show values" : "Hide values"}
+          title={t(privacyMode ? "common.showValues" : "common.hideValues")}
+          aria-label={t(privacyMode ? "common.showValues" : "common.hideValues")}
           className="inline-flex items-center justify-center rounded-md h-11 w-11 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {privacyMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
